@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InDesign Script Service</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px dashed #ddd;
+            border-radius: 5px;
+            background: #fafafa;
+        }
+        
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background: #218838;
+        }
+        
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .icon-button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+        }
+        
+        .icon-button:hover {
+            background: #c82333;
+        }
+        
+        .icon-button svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .file-list {
+            margin-top: 20px;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            margin-bottom: 5px;
+            border-radius: 3px;
+            background: #f8f9fa;
+        }
+        
+        .file-info {
+            flex-grow: 1;
+        }
+        
+        .file-name {
+            font-weight: bold;
+        }
+        
+        .file-details {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .download-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .download-btn:hover {
+            background: #0056b3;
+        }
+        
+        .logs-section {
+            margin-top: 30px;
+            border-top: 2px solid #ddd;
+            padding-top: 20px;
+        }
+        
+        .logs-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .logs-header h3 {
+            margin: 0;
+            margin-right: 15px;
+        }
+        
+        .connection-status {
+            margin-left: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .connection-status.connected {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .connection-status.disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .connection-status.connecting {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        #logsContainer {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: #fafafa;
+        }
+        
+        .section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        
+        .management-buttons {
+            margin-top: 20px;
+        }
+        
+        .management-buttons button {
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>InDesign Script Service</h1>
+        
+        <!-- Script Execution Section -->
+        <div class="section">
+            <h3>Run InDesign Script</h3>
+            <form id="scriptForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="csvFile">Data File (CSV/Excel):</label>
+                    <input type="file" id="csvFile" name="csv_file" accept=".csv,.xlsx,.xls" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="templatesFile">Templates (.indd file or .zip with .indd files):</label>
+                    <input type="file" id="templatesFile" name="templates_file" accept=".indd,.zip" required>
+                </div>
+                
+                <button type="submit" id="runButton">Run Script</button>
+            </form>
+            
+            <div id="result"></div>
+        </div>
+        
+        <!-- Output Files Section -->
+        <div class="section">
+            <h3>Generated Files</h3>
+            <button onclick="loadOutputFiles()">Refresh File List</button>
+            <button onclick="clearOutputFiles()">Clear All Files</button>
+            <div id="filesList"></div>
+        </div>
+        
+        <!-- Logs Section -->
+        <div class="logs-section">
+            <div class="logs-header">
+                <h3>Server Logs</h3>
+                <button id="clearLogsBtn" class="icon-button" title="Clear Logs" onclick="clearLogs()">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                </button>
+                <span id="connectionStatus" class="connection-status connecting">Connecting...</span>
+            </div>
+            <div id="logsContainer">Loading logs...</div>
+        </div>
+        
+        <!-- Management Section -->
+        <div class="section">
+            <h3>System Management</h3>
+            <div class="management-buttons">
+                <button onclick="cleanTempFolder()">Clean Temp Folder</button>
+                <button onclick="checkHealth()">Health Check</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let eventSource = null;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+        const reconnectDelay = 3000; // 3 seconds
+
+        // Auto-start real-time logs when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            startRealTimeLogs();
+            loadOutputFiles();
+        });
+
+        function startRealTimeLogs() {
+            if (eventSource) {
+                eventSource.close();
+            }
+            
+            updateConnectionStatus('connecting');
+            
+            eventSource = new EventSource('/logs-stream');
+            
+            eventSource.onopen = function(event) {
+                console.log('SSE connection opened');
+                updateConnectionStatus('connected');
+                reconnectAttempts = 0;
+            };
+            
+            eventSource.onmessage = function(event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    
+                    if (data.type === 'log') {
+                        appendLog(data.message);
+                    } else if (data.type === 'connection') {
+                        console.log('Connection message:', data.message);
+                        updateConnectionStatus('connected');
+                    } else if (data.type === 'separator') {
+                        appendLog('\n' + data.message + '\n');
+                    } else if (data.type === 'heartbeat') {
+                        // Silent heartbeat, just to keep connection alive
+                        console.log('Heartbeat received');
+                    } else if (data.type === 'error') {
+                        appendLog('ERROR: ' + data.message);
+                        updateConnectionStatus('disconnected');
+                    }
+                } catch (e) {
+                    console.error('Error parsing SSE data:', e);
+                    appendLog('Error parsing log data: ' + event.data);
+                }
+            };
+            
+            eventSource.onerror = function(event) {
+                console.error('SSE connection error:', event);
+                updateConnectionStatus('disconnected');
+                
+                eventSource.close();
+                
+                // Attempt to reconnect
+                if (reconnectAttempts < maxReconnectAttempts) {
+                    reconnectAttempts++;
+                    console.log(`Attempting to reconnect (${reconnectAttempts}/${maxReconnectAttempts})...`);
+                    setTimeout(() => {
+                        startRealTimeLogs();
+                    }, reconnectDelay);
+                } else {
+                    console.log('Max reconnection attempts reached');
+                    appendLog('Real-time logs disconnected. Refresh page to retry.');
+                }
+            };
+        }
+
+        function updateConnectionStatus(status) {
+            const statusElement = document.getElementById('connectionStatus');
+            statusElement.className = `connection-status ${status}`;
+            
+            switch (status) {
+                case 'connected':
+                    statusElement.textContent = 'Connected';
+                    break;
+                case 'connecting':
+                    statusElement.textContent = 'Connecting...';
+                    break;
+                case 'disconnected':
+                    statusElement.textContent = 'Disconnected';
+                    break;
+            }
+        }
+
+        function appendLog(message) {
+            const logsContainer = document.getElementById('logsContainer');
+            logsContainer.textContent += message + '\n';
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        function clearLogs() {
+            fetch('/clear-logs', {
+                method: 'POST',
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('logsContainer').textContent = '';
+                }
+            })
+            .catch(error => {
+                console.error('Error clearing logs:', error);
+            });
+        }
+
+        document.getElementById('scriptForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            const csvFile = document.getElementById('csvFile').files[0];
+            const templatesFile = document.getElementById('templatesFile').files[0];
+            
+            if (!csvFile || !templatesFile) {
+                showResult('Please select both files', 'error');
+                return;
+            }
+            
+            formData.append('csv_file', csvFile);
+            formData.append('templates_file', templatesFile);
+            
+            const runButton = document.getElementById('runButton');
+            runButton.disabled = true;
+            runButton.textContent = 'Running...';
+            
+            showResult('Processing files, please wait...', 'loading');
+            
+            fetch('/run-script', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showResult('Script executed successfully!\n\nOutput: ' + (data.output || 'No output'), 'success');
+                    loadOutputFiles(); // Refresh file list
+                } else {
+                    showResult('Script failed: ' + data.message + '\n\nError: ' + (data.error || 'Unknown error'), 'error');
+                }
+            })
+            .catch(error => {
+                showResult('Network error: ' + error.message, 'error');
+            })
+            .finally(() => {
+                runButton.disabled = false;
+                runButton.textContent = 'Run Script';
+            });
+        });
+
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = 'result ' + type;
+        }
+
+        function loadOutputFiles() {
+            fetch('/list-output-files')
+            .then(response => response.json())
+            .then(data => {
+                const filesList = document.getElementById('filesList');
+                
+                if (data.success && data.files.length > 0) {
+                    let html = '<h4>Generated Files (' + data.count + '):</h4>';
+                    data.files.forEach(file => {
+                        const fileSize = (file.size / 1024).toFixed(1) + ' KB';
+                        const modifiedDate = new Date(file.modified).toLocaleString();
+                        
+                        html += `
+                            <div class="file-item">
+                                <div class="file-info">
+                                    <div class="file-name">${file.name}</div>
+                                    <div class="file-details">Size: ${fileSize} | Modified: ${modifiedDate}</div>
+                                </div>
+                                <button class="download-btn" onclick="downloadFile('${file.name}')">Download</button>
+                            </div>
+                        `;
+                    });
+                    filesList.innerHTML = html;
+                } else {
+                    filesList.innerHTML = '<p>No files generated yet.</p>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('filesList').innerHTML = '<p class="error">Error loading files: ' + error.message + '</p>';
+            });
+        }
+
+        function downloadFile(filename) {
+            window.open(`/download-output/${encodeURIComponent(filename)}`, '_blank');
+        }
+
+        function clearOutputFiles() {
+            if (confirm('Are you sure you want to delete all generated files?')) {
+                fetch('/clear-output', {
+                    method: 'POST',
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        loadOutputFiles();
+                        alert('All files cleared successfully');
+                    } else {
+                        alert('Error clearing files: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    alert('Network error: ' + error.message);
+                });
+            }
+        }
+
+        function cleanTempFolder() {
+            fetch('/clean-temp', {
+                method: 'POST',
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+            })
+            .catch(error => {
+                alert('Error: ' + error.message);
+            });
+        }
+
+        function checkHealth() {
+            fetch('/health')
+            .then(response => response.json())
+            .then(data => {
+                let healthInfo = 'Health Check Results:\n\n';
+                healthInfo += 'Status: ' + data.status + '\n';
+                healthInfo += 'Timestamp: ' + data.timestamp + '\n';
+                healthInfo += 'Script Path: ' + data.script_path + '\n';
+                healthInfo += 'Output Folder: ' + data.output_folder + '\n';
+                healthInfo += 'Max File Size: ' + Math.round(data.max_file_size / 1024 / 1024) + ' MB';
+                
+                alert(healthInfo);
+            })
+            .catch(error => {
+                alert('Health check failed: ' + error.message);
+            });
+        }
+
+        // Clean up EventSource when page is unloaded
+        window.addEventListener('beforeunload', function() {
+            if (eventSource) {
+                eventSource.close();
+            }
+        });
+    </script>
+</body>
+</html>
